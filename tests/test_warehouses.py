@@ -266,7 +266,7 @@ def test_v1_upgrade_preserves_data_and_leaves_pre_upgrade_backup(tmp_path):
         assert ensure_schema() is None
         db.engine.dispose()
     with closing(sqlite3.connect(path)) as connection:
-        assert connection.execute('PRAGMA user_version').fetchone() == (2,)
+        assert connection.execute('PRAGMA user_version').fetchone() == (3,)
         assert connection.execute('SELECT id, product_id, warehouse_id, quantity FROM stock').fetchall() == [(7, 1, 1, 23)]
         assert connection.execute('SELECT id, warehouse_id, note, document_id FROM stock_movements').fetchall() == [(9, 1, 'Збережений рух', None)]
         assert connection.execute('PRAGMA foreign_key_check').fetchone() is None

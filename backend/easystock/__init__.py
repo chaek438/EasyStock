@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 from .models import db
 from .validation import ApiError
 
-APP_VERSION = '1.1.0'
+APP_VERSION = '1.2.1'
 
 @event.listens_for(Engine, 'connect')
 def sqlite_config(connection, _):
@@ -35,9 +35,13 @@ def create_app(config=None):
     from .routes import api
     from .warehouse_routes import warehouse_api
     from .schema import ensure_schema
+    from .phase2_routes import phase2_api
+    from .photos import photo_api
     app.register_blueprint(auth, url_prefix='/api')
     app.register_blueprint(api, url_prefix='/api')
     app.register_blueprint(warehouse_api, url_prefix='/api')
+    app.register_blueprint(phase2_api, url_prefix='/api')
+    app.register_blueprint(photo_api, url_prefix='/api')
 
     @app.errorhandler(ApiError)
     def api_error(error):
@@ -94,10 +98,12 @@ def create_app(config=None):
 
     @app.cli.command('seed-demo')
     def seed_demo_command():
+        from .demo_media import install_demo_photos
         from .seed import seed_demo
         ensure_schema()
         seed_demo()
-        print('Demo data ready. admin@easystock.local / DemoStock2026!')
+        photos = install_demo_photos()
+        print(f'Demo data ready. New demo photos: {photos}. admin@easystock.local / DemoStock2026!')
 
     @app.cli.command('create-admin')
     def create_admin():

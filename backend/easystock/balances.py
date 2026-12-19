@@ -55,7 +55,9 @@ def change_balance(product, warehouse_id, delta, expected_revision=None):
 
 
 def record_movement(document, product, warehouse_id, delta, movement_type, user, expected_revision=None):
-    balance = change_balance(product, warehouse_id, delta, expected_revision)
+    from .inventory import legacy_balance
+
+    balance = legacy_balance(product, warehouse_id, delta, expected_revision)
     if delta:
         db.session.add(StockMovement(product_id=product.id, user_id=user.id, warehouse_id=warehouse_id,
                                      document_id=document.id, receipt_id=document.receipt_id,

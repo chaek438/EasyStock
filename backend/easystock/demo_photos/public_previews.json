@@ -1,0 +1,22 @@
+{
+  "RAM-16": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/HyperX_HX432C16FB4AK2_32_Dsc00420_RAW_202107230552crop_cens.jpg/330px-HyperX_HX432C16FB4AK2_32_Dsc00420_RAW_202107230552crop_cens.jpg",
+    "sha256": "59e3c1e36d2abc3a99bd53834c226a8e55736c4cc45e63f7999975c7db161357"
+  },
+  "SSD-1TB": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg/330px-Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg",
+    "sha256": "dbef7e6f4be5b911dce80b33f750c340c33a60f1d30f0e02aa6084010c585069"
+  },
+  "SSD-480": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/SA400S37120G.jpg/330px-SA400S37120G.jpg",
+    "sha256": "40e92de8412e2b2799b732db76ddbeff2c8117609f918931d5b9da160af0bb70"
+  },
+  "USB-64": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/SanDisk_Ultra_Flair_flash_drive.jpg/330px-SanDisk_Ultra_Flair_flash_drive.jpg",
+    "sha256": "fa952fd4e47a8c188d6e1a1e35df074f7d10eec489f1ccb5a271b53c6da6962d"
+  },
+  "WEB-C920": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Webcam_01.jpg/330px-Webcam_01.jpg",
+    "sha256": "ffc25a2c29a5190b393f0d256bb43bbba224d7bd12b0a9e0d794c5609537487d"
+  }
+}

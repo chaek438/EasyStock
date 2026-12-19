@@ -1,9 +1,10 @@
 """Prepare, post and reverse stock documents without editing the movement history."""
 
 from .balances import get_warehouse, lock_writes, record_movement, snapshot
-from .models import (INBOUND, MAIN_WAREHOUSE_ID, Product, Receipt, ReceiptItem, StockDocument,
+from .models import (INBOUND, Product, Receipt, ReceiptItem, StockDocument,
                      StockDocumentLine, StockMovement, Supplier, db, now)
 from .validation import ApiError, cents, integer, text
+from .warehouse_access import check_access, default_warehouse
 
 DOCUMENT_KINDS = ('receipt', 'writeoff', 'transfer', 'count')
 DOCUMENT_STATUSES = ('draft', 'review', 'posted', 'cancelled', 'reversed')
@@ -12,10 +13,13 @@ DOCUMENT_STATUSES = ('draft', 'review', 'posted', 'cancelled', 'reversed')
 def prepare(data, author, kind, document=None, quick=False):
     if kind not in DOCUMENT_KINDS:
         raise ApiError('Невідомий тип документа.')
-    source = get_warehouse(data.get('warehouse_id', MAIN_WAREHOUSE_ID))
+    source = get_warehouse(data.get('warehouse_id', default_warehouse(author)))
+    check_access(source.id, author)
     destination = get_warehouse(data.get('destination_id')) if kind == 'transfer' else None
-    if destination and destination.id == source.id:
-        raise ApiError('Оберіть два різні склади.')
+    if destination:
+        check_access(destination.id, author)
+        if destination.id == source.id:
+            raise ApiError('Оберіть два різні склади.')
     raw_lines = ([data] if kind == 'writeoff' else data.get('items', [data])) if quick else data.get('items')
     if not isinstance(raw_lines, list) or not 1 <= len(raw_lines) <= 50:
         raise ApiError('Документ має містити від 1 до 50 позицій.')
@@ -100,6 +104,9 @@ def get_document(identifier):
     document = db.session.get(StockDocument, identifier)
     if document is None:
         raise ApiError('Документ не знайдено.', 404)
+    check_access(document.warehouse_id)
+    if document.destination_id is not None:
+        check_access(document.destination_id)
     return document
 
 

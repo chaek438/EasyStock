@@ -1,0 +1,54 @@
+/* Additions for orders, addressable stock, and the gallery. */
+.phase-section { margin-block: 22px; }
+.phase-context { margin-bottom: 18px; }
+.phase-summary { padding: 20px 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.phase-summary > div:first-child { flex: 1; min-width: 145px; }
+.phase-summary p { margin-top: 6px; font-size: 12px; line-height: 1.6; }
+.phase-summary > p { flex-basis: 100%; }
+.phase-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.phase-filter > input, .phase-filter > select { width: auto; flex: 1; min-width: 150px; max-width: 285px; }
+.phase-order-row { border: 1px solid var(--border); border-radius: 8px; padding: 13px 14px 0; margin: 0 0 12px; }
+.phase-order-line-heading { display: flex; align-items: center; justify-content: space-between; min-height: 29px; margin-bottom: 10px; }
+.phase-order-line-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(85px, .35fr); gap: 10px; }
+.phase-add { margin: 0 0 20px; }
+.phase-inline { display: flex; align-items: end; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.phase-inline .field { flex: 1; min-width: 160px; margin-bottom: 0; }
+.phase-allocation { list-style: none; padding: 0; font-size: 12px; }
+.phase-allocation > li { padding-block: 3px; }
+.phase-timeline { list-style: none; padding: 0 24px 12px; font-size: 12px; }
+.phase-timeline > li { padding: 13px 0 13px 15px; border-left: 2px solid #dfeadb; }
+.phase-timeline > li > div { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.phase-timeline p, .phase-timeline ul { margin: 5px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+.phase-trace-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 0 24px 15px; }
+.phase-trace-controls .field { flex: 1 1 125px; min-width: 0; margin: 0; }
+.phase-trace-controls .checkbox { flex: 1 0 100%; margin-top: 7px; }
+.catalog-photo { object-fit: contain; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.catalog-photo-large { border-radius: 12px; }
+.phase-gallery { padding: 0 24px 22px; }
+.phase-gallery-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .85fr); gap: 20px; }
+.phase-photo-stage { background: #f5f8f2; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.phase-photo-stage img { display: block; width: 100%; height: clamp(150px, 25vw, 330px); object-fit: contain; }
+.phase-photo-aside p { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; overflow-wrap: anywhere; }
+.phase-photo-aside .phase-actions { margin-top: 14px; }
+.phase-thumbnails { display: flex; gap: 8px; flex-wrap: wrap; }
+.phase-thumb { width: 53px; height: 53px; padding: 2px; position: relative; background: #fff; border: 1px solid var(--border); border-radius: 7px; }
+.phase-thumb.selected { outline: 2px solid #6b9461; outline-offset: 1px; }
+.phase-thumb img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+.phase-thumb svg { position: absolute; top: 3px; right: 3px; color: #254a25; fill: #e5f5ce; }
+.phase-no-photo { display: flex; gap: 10px; align-items: center; padding: 14px; color: #61805b; background: #f5f8f2; border-radius: 8px; font-size: 12px; }
+.phase-upload { margin-top: 15px; border-top: 1px solid var(--border); padding-top: 12px; }
+.phase-upload summary { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: #466640; }
+.phase-upload form { margin-top: 15px; }
+.phase-balance { display: flex; gap: 10px 16px; flex-wrap: wrap; margin: 12px 0; font-size: 12px; }
+.phase-scope { border: 1px solid var(--border); padding: 12px; border-radius: 7px; margin-bottom: 17px; }
+.phase-scope legend { font-weight: 600; font-size: 12px; padding: 0 5px; }
+.phase-scope label + label, .phase-scope p { margin-top: 8px; }
+.phase-scope p { font-size: 11px; }
+.sidebar nav a { flex-shrink: 0; }
+@media(max-width: 620px) {
+  .phase-gallery-layout { grid-template-columns: 1fr; gap: 12px; }
+  .phase-gallery, .phase-trace-controls { padding-inline: 16px; }
+  .phase-summary, .phase-timeline { padding-inline: 16px; }
+}
+.sidebar { overflow-y: auto; }
+.sidebar-bottom { padding-top: 18px; }

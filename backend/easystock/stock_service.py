@@ -5,7 +5,8 @@ from sqlalchemy.dialects.sqlite import insert
 from . import document_service
 from .balances import lock_writes
 from .models import db, StockRequest
-from .validation import ApiError
+from .validation import ApiError, integer
+from .warehouse_access import check_access, default_warehouse
 
 def movement(data, user, kind, request_key=None):
     """One commit for the receipt, all balances, items and audit entries.
@@ -13,6 +14,7 @@ def movement(data, user, kind, request_key=None):
     SQL increments prevent lost updates. A conditional SQL decrement checks the
     balance at write time, even when concurrent requests read an older value.
     """
+    check_access(integer(data.get('warehouse_id', default_warehouse(user)), 'Склад', 1), user)
     saved_request = None
     if request_key is not None:
         if not re.fullmatch(r'[A-Za-z0-9._-]{1,128}', request_key):

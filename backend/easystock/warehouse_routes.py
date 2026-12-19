@@ -12,6 +12,7 @@ from .db_backup import backup_stream
 from .models import Product, Stock, StockDocument, StockMovement, Warehouse, db, now
 from .routes import body, catalog_query, history_query, paginate, warehouse_filter
 from .validation import ApiError, integer, text
+from .warehouse_access import allowed_warehouses
 
 warehouse_api = Blueprint('warehouse', __name__)
 
@@ -19,16 +20,16 @@ warehouse_api = Blueprint('warehouse', __name__)
 @warehouse_api.get('/warehouses')
 @require()
 def warehouses():
-    summaries = {row.id: row for row in db.session.execute(
-        db.select(Warehouse.id, func.count(Product.id).label('positions'),
-                  func.coalesce(func.sum(Stock.quantity), 0).label('units'),
-                  func.total(Stock.quantity * Product.price_cents).label('value_cents'))
-        .outerjoin(Stock, and_(Stock.warehouse_id == Warehouse.id, Stock.quantity > 0))
-        .outerjoin(Product, Product.id == Stock.product_id).group_by(Warehouse.id))}
-    return jsonify(items=[dict(**warehouse.public(), units=summaries[warehouse.id].units,
-                               positions=summaries[warehouse.id].positions,
-                               value=summaries[warehouse.id].value_cents / 100)
-                          for warehouse in db.session.scalars(db.select(Warehouse).order_by(Warehouse.id))])
+    query = (db.select(Warehouse, func.count(Product.id).label('positions'),
+                       func.coalesce(func.sum(Stock.quantity), 0).label('units'),
+                       func.total(Stock.quantity * Product.price_cents).label('value_cents'))
+             .outerjoin(Stock, and_(Stock.warehouse_id == Warehouse.id, Stock.quantity > 0))
+             .outerjoin(Product, Product.id == Stock.product_id).group_by(Warehouse.id).order_by(Warehouse.id))
+    scope = allowed_warehouses()
+    if scope is not None:
+        query = query.where(Warehouse.id.in_(scope))
+    return jsonify(items=[dict(**warehouse.public(), units=units, positions=positions, value=value / 100)
+                          for warehouse, positions, units, value in db.session.execute(query)])
 
 
 @warehouse_api.post('/warehouses')
@@ -61,6 +62,10 @@ def edit_warehouse(identifier):
 @require()
 def documents():
     query = db.select(StockDocument)
+    scope = allowed_warehouses()
+    if scope is not None:
+        query = query.where(StockDocument.warehouse_id.in_(scope),
+                            or_(StockDocument.destination_id.is_(None), StockDocument.destination_id.in_(scope)))
     if request.args.get('warehouse_id'):
         identifier = warehouse_filter().id
         query = query.where(or_(StockDocument.warehouse_id == identifier, StockDocument.destination_id == identifier))

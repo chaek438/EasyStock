@@ -6,6 +6,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/'backend'))
 from easystock import create_app
+from easystock.demo_media import install_demo_photos
 from easystock.schema import ensure_schema
 from easystock.seed import seed_demo
 from waitress import serve
@@ -24,6 +25,9 @@ with app.app_context():
         print(f'Earlier database backed up: {backup.name}', flush=True)
     if args.demo:
         if seed_demo(): print('Demo: admin@easystock.local / DemoStock2026!')
-        else: print('Existing database preserved; demo seed skipped.')
+        else: print('Existing products and balances preserved.')
+        photos = install_demo_photos()
+        if photos:
+            print(f'Installed {photos} product photos in the demo catalog.', flush=True)
 print(f'EasyStock: http://127.0.0.1:{args.port}',flush=True)
 serve(app,host='127.0.0.1',port=args.port,threads=4)

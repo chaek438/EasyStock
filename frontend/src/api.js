@@ -1,10 +1,11 @@
 let csrf = ''
 export function setCsrf(value) { csrf = value || '' }
 export async function api(path, options = {}) {
+  const {form, body, headers, ...request} = options
   const response = await fetch('/api' + path, {
-    credentials: 'same-origin', ...options,
-    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf, ...options.headers},
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    credentials: 'same-origin', ...request,
+    headers: {...(form ? {} : {'Content-Type': 'application/json'}), 'X-CSRF-Token': csrf, ...headers},
+    body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
   })
   const result = await response.json().catch(() => ({error: 'Сервер повернув некоректну відповідь.'}))
   if (!response.ok) {

@@ -1,4 +1,4 @@
-"""Upgrade the existing single-warehouse database in one SQLite transaction."""
+"""Upgrade the existing EasyStock database in one SQLite transaction."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from sqlalchemy.dialects.sqlite import insert
 from .db_backup import copy_database
 from .models import MAIN_WAREHOUSE_ID, Warehouse, db, now
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def ensure_schema():
@@ -28,10 +28,12 @@ def ensure_schema():
         history_legacy = 'stock_movements' in tables and not any(c['name'] == 'warehouse_id' for c in inspector.get_columns('stock_movements'))
         backup = None
         database = db.engine.url.database
-        if (stock_legacy or history_legacy) and database not in (None, ':memory:'):
+        upgrading = version < SCHEMA_VERSION and {'users', 'stock', 'stock_movements'}.issubset(tables)
+        if upgrading and database not in (None, ':memory:'):
             original = Path(database)
             suffix = now().strftime('%Y%m%d-%H%M%S-%f')
-            backup = copy_database(original, original.with_name(f'{original.stem}-before-phase1-{suffix}.db'))
+            phase = 1 if stock_legacy or history_legacy else 2
+            backup = copy_database(original, original.with_name(f'{original.stem}-before-phase{phase}-{suffix}.db'))
         if stock_legacy:
             connection.exec_driver_sql('ALTER TABLE stock RENAME TO _stock_v1')
         if history_legacy:
@@ -51,7 +53,7 @@ def ensure_schema():
                                        'SELECT id, product_id, user_id, receipt_id, 1, type, quantity, balance_after, note, created_at '
                                        'FROM _movements_v1')
             connection.exec_driver_sql('DROP TABLE _movements_v1')
-        if (stock_legacy or history_legacy) and connection.exec_driver_sql('PRAGMA foreign_key_check').first():
+        if upgrading and connection.exec_driver_sql('PRAGMA foreign_key_check').first():
             raise RuntimeError('У даних порушено зв’язки; міграцію скасовано.')
         connection.exec_driver_sql(f'PRAGMA user_version={SCHEMA_VERSION}')
         connection.commit()
